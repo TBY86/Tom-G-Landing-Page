@@ -62,50 +62,9 @@ document.addEventListener('DOMContentLoaded', function() {
         requestAnimationFrame(animate);
     }
    
-    function shrinkToCenter(element, duration = 600) {
-        let start = performance.now();
-        const initialOpacity = parseFloat(getComputedStyle(element).opacity) || 1;
-       
-        function animate(currentTime) {
-            let elapsed = currentTime - start;
-            let progress = Math.min(elapsed / duration, 1);
-            let easeIn = progress * progress * progress;
-           
-            element.style.opacity = initialOpacity * (1 - easeIn);
-            element.style.transform = `scale(${initialScale * (1 - easeIn * 0.8)})`;
-           
-            if (progress < 1) {
-                requestAnimationFrame(animate);
-            }
-        }
-       
-        requestAnimationFrame(animate);
-    }
-   
-    function slideAndShrink(element, toDirection = 'left', duration = 600) {
-        let start = performance.now();
-        const distance = toDirection === 'left' ? -60 : 60;
-        const initialOpacity = parseFloat(getComputedStyle(element).opacity) || 1;
-       
-        function animate(currentTime) {
-            let elapsed = currentTime - start;
-            let progress = Math.min(elapsed / duration, 1);
-            let easeIn = progress * progress;
-           
-            element.style.opacity = initialOpacity * (1 - easeIn);
-            element.style.transform = `translateX(${distance * easeIn}px) scale(${1 - easeIn * 0.3})`;
-           
-            if (progress < 1) {
-                requestAnimationFrame(animate);
-            }
-        }
-       
-        requestAnimationFrame(animate);
-    }
-   
     // Intersection Observer for main sections only
     const observerOptions = {
-        threshold: 0.15,
+        threshold: 0,
         rootMargin: '0px 0px -50px 0px'
     };
    
@@ -121,14 +80,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else if (element.id === 'cyberSecurity') {
                     slideAndScale(element, 'right', 1100);
                 }
-            } else {
-                if (element.classList.contains('tomGriffin')) {
-                    shrinkToCenter(element, 700);
-                } else if (element.id === 'webDevelopment') {
-                    slideAndShrink(element, 'left', 650);
-                } else if (element.id === 'cyberSecurity') {
-                    slideAndShrink(element, 'right', 650);
-                }
+                observer.unobserve(element);
             }
         });
     }, observerOptions);
@@ -342,42 +294,81 @@ document.addEventListener('DOMContentLoaded', function() {
 // CERTIFICATIONS CAROUSEL - JS ONLY (behavior)
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
-    const track = document.querySelector('.hero-carousel-columns .carousel-track');
-    const container = document.querySelector('.hero-carousel-columns');
+    const strip = document.querySelector('.hero-carousel-columns');
+    const track = strip && strip.querySelector('.carousel-track');
+    if (!track) return;
 
-    if (track && container) {
-        // Duplicate content for seamless loop
-        const originalContent = track.innerHTML;
-        track.innerHTML += originalContent;
+    const items = Array.from(track.children);
 
-        let scrollAmount = 0;
-        const speed = 1; // Adjust: higher = faster (e.g., 0.8 slow, 1.5 fast)
-        const singleSetWidth = track.scrollWidth / 2; // Width of one full set of images
-        let isPaused = false;
+    // Open a certificate large, by mouse, touch or keyboard
+    const view = document.createElement('dialog');
+    view.className = 'certificate-view';
+    view.innerHTML = '<img alt=""><button type="button">Close</button>';
+    document.body.append(view);
+    view.addEventListener('click', event => {
+        if (event.target === view || event.target.tagName === 'BUTTON') view.close();
+    });
+    track.addEventListener('click', event => {
+        const item = event.target.closest('.carousel-item');
+        if (!item) return;
+        const picture = item.querySelector('img');
+        view.querySelector('img').src = picture.src;
+        view.querySelector('img').alt = picture.alt;
+        view.showModal();
+    });
 
-        function scrollCarousel() {
-            if (!isPaused) {
-                scrollAmount += speed;
+    // People who ask their device for less motion get a strip they scroll themselves
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-                // Seamless loop: when we've scrolled one full set, jump back instantly
-                if (scrollAmount >= singleSetWidth) {
-                    scrollAmount -= singleSetWidth; // Subtract instead of reset to 0
-                    // No visual jump because content is duplicated
-                }
+    // A second set, hidden from screen readers and the keyboard, makes the loop seamless
+    items.forEach(item => {
+        const copy = item.cloneNode(true);
+        copy.tabIndex = -1;
+        copy.setAttribute('aria-hidden', 'true');
+        track.append(copy);
+    });
 
-                track.style.transform = `translateX(-${scrollAmount}px)`;
-            }
+    const pixelsPerSecond = 50;
+    let stopped = false;
+    let held = false;
+    let position = 0;
+    let lastTime = 0;
 
-            requestAnimationFrame(scrollCarousel);
+    const pause = document.createElement('button');
+    pause.type = 'button';
+    pause.className = 'carousel-pause';
+    pause.textContent = 'Pause';
+    pause.addEventListener('click', () => {
+        stopped = !stopped;
+        pause.textContent = stopped ? 'Play' : 'Pause';
+    });
+    strip.after(pause);
+
+    const hold = () => { held = true; };
+    const release = () => { held = false; };
+    strip.addEventListener('mouseenter', hold);
+    strip.addEventListener('mouseleave', release);
+    strip.addEventListener('focusin', hold);
+    strip.addEventListener('focusout', release);
+    strip.addEventListener('touchstart', hold, { passive: true });
+    strip.addEventListener('touchend', () => setTimeout(release, 2000));
+    strip.addEventListener('touchcancel', release);
+
+    function step(time) {
+        const elapsed = Math.min(time - lastTime, 100);
+        lastTime = time;
+        if (stopped || held || view.open) {
+            position = strip.scrollLeft;
+        } else {
+            // Measured every time, because pictures load late and screens turn
+            const oneSet = track.children[items.length].offsetLeft - track.children[0].offsetLeft;
+            position += pixelsPerSecond * elapsed / 1000;
+            if (oneSet > 0 && position >= oneSet) position -= oneSet;
+            strip.scrollLeft = position;
         }
-
-        // Pause on hover over carousel area
-        container.addEventListener('mouseenter', () => { isPaused = true; });
-        container.addEventListener('mouseleave', () => { isPaused = false; });
-
-        // Start scrolling
-        scrollCarousel();
+        requestAnimationFrame(step);
     }
+    requestAnimationFrame(step);
 });
 
 // ========================================

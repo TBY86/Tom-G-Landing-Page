@@ -219,7 +219,6 @@ footer{
     flex-direction: row;
     justify-content: space-evenly;
     align-items: center;
-	padding-right: 10rem;
     gap: 5rem;
     margin-bottom: 2rem;
 }
@@ -731,7 +730,7 @@ img{
 
 .portfolioGrid {
      display: grid;
-     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+     grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
      gap: 30px;
      max-width: 1200px;
      margin: 0 auto;
@@ -856,7 +855,7 @@ img{
 
 .demoGrid {
      display: grid;
-     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+     grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
      gap: 15px;
 }
 
@@ -1058,7 +1057,21 @@ img{
      }
 
      .certThreeColumns {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
+     }
+
+     .categoryHeader h2,
+     .communityInvolvment h2 {
+          font-size: clamp(1.6rem, 8vw, 2.5rem);
+     }
+
+     .certItem {
+          flex-wrap: wrap;
+     }
+
+     .certDetails {
+          min-width: 0;
+          overflow-wrap: anywhere;
      }
      
      header {
@@ -1067,6 +1080,47 @@ img{
           padding: 1rem;
      }
      
+     header {
+          position: static;
+          gap: 0;
+     }
+
+     nav,
+     .heroNav {
+          flex-wrap: wrap;
+          justify-content: center;
+          height: auto;
+          gap: 0.75rem;
+          margin: 0.5rem 0;
+          padding: 0.5rem 0;
+     }
+
+     .tomGriffin > .welcome {
+          padding-right: 0;
+     }
+
+     .welcomeWords {
+          text-align: center;
+     }
+
+     .tomGriffin,
+     section {
+          min-height: 0;
+     }
+
+     section,
+     header,
+     footer {
+          margin: 0.5rem;
+     }
+
+     footer {
+          flex-direction: column;
+          height: auto;
+          gap: 1rem;
+          text-align: center;
+     }
+
      .intro-content h1 {
           font-size: 2rem;
      }
@@ -1093,6 +1147,17 @@ img{
      }
 }
 
+@media screen and (min-width: 769px) and (max-width: 1300px) {
+     .tomGriffin > .welcome {
+          padding-right: 0;
+     }
+
+     .heroNav {
+          gap: 2rem;
+          padding: 4rem 0;
+     }
+}
+
 @media screen and (min-width:1000px){
      .thicc{
           background-color: var(--bg-card-alt);
@@ -1108,66 +1173,91 @@ img{
 /******************************************
 /* ADDITIONAL STYLES - CAROUSEL
 /******************************************/
-/* Hero-only carousel container */
+/* The strip scrolls inside its own box, so it can never widen the page */
 .hero-carousel-columns {
-    padding: 1rem 2rem 0 2rem;
-    overflow: hidden;
-    position: relative;
+    padding: 1rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-/* Carousel track - layout only */
+.hero-carousel-columns::-webkit-scrollbar {
+    display: none;
+}
+
 .hero-carousel-columns .carousel-track {
     display: flex;
-    gap: 3rem;
-    padding: 1rem 0;
+    gap: clamp(1rem, 4vw, 3rem);
+    width: max-content;
+    padding: 1rem;
 }
 
-/* Images - visual styling only */
-.hero-carousel-columns .carousel-track img {
-    height: 220px;
-    width: auto;
-    object-fit: contain;
+.carousel-item {
     flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 15px;
+    background: none;
+    cursor: zoom-in;
+}
+
+.carousel-item:focus-visible,
+.carousel-pause:focus-visible,
+.certificate-view button:focus-visible {
+    outline: 3px solid var(--text-light);
+    outline-offset: 4px;
+}
+
+.hero-carousel-columns .carousel-track img {
+    display: block;
+    height: clamp(150px, 40vw, 220px);
+    max-width: none;
+    max-height: none;
+    width: auto;
     border-radius: 15px;
     box-shadow: var(--shadow-raised-subtle);
     background-color: rgba(255, 255, 255, 0.92);
     padding: 12px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease;
 }
 
-/* Hover visual feedback (pure style) */
-.hero-carousel-columns .carousel-track img:hover {
-    transform: scale(2.2);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    z-index: 10;
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
+.carousel-item:hover img {
+    transform: scale(1.04);
 }
 
-/* Allow enlarged images to escape the carousel clipping */
-.hero-carousel-columns {
-    overflow: visible;
-    position: relative;
+.carousel-pause,
+.certificate-view button {
+    display: block;
+    min-height: 44px;
+    margin: 0.5rem auto 0;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
 }
 
-/* Allow enlarged certs to pop out below the hero bottom */
-.tomGriffin {
-    overflow: visible !important;
-    position: relative;
+/* A certificate opened large */
+.certificate-view {
+    margin: auto;
+    padding: 1rem;
+    border: 0;
+    border-radius: 15px;
+    max-width: 94vw;
+    max-height: 94vh;
+    background: #fff;
 }
 
-/* Strengthen z-index on hovered image */
-.hero-carousel-columns .carousel-track img:hover {
-    z-index: 30;
-    position: relative;
+.certificate-view::backdrop {
+    background: rgba(0, 0, 0, 0.75);
 }
 
-/* Stronger pop-out effect on hover */
-.hero-carousel-columns .carousel-track img:hover {
-    transform: scale(2.4);
-    z-index: 20;
-    position: relative;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
+.certificate-view img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(94vh - 7rem);
+    margin: 0 auto;
 }
 
 /* Heading on hero */
