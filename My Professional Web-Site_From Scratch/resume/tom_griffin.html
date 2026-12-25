@@ -395,6 +395,15 @@
   }
 
   /* ── PRINT ── */
+  @media screen and (max-width: 640px) {
+    .contact-grid, .two-col, .skills-grid, .edu-focus { grid-template-columns: minmax(0, 1fr); }
+    .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .contact-grid { text-align: left; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; }
+    .contact-grid a, li, .exp-title { overflow-wrap: break-word; }
+    .exp-date { white-space: normal; }
+  }
+
   @media print {
     body { background: #0a0e17 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body::before { display: none; }
@@ -549,7 +558,7 @@
 <li>Open-source contribution to Rhino Security Labs' PACU — built a session deletion function eliminating manual SQL/directory cleanup.</li>
 </ul>
 </div>
-<div class="card"><div class="exp-title"><a href="https://www.notion.so/Griffin-s-Public-Scroll-of-Cyb3r5ec-15a732beb2ff80879711e4696cdccc52?source=copy_link" style="color:inherit;text-decoration:none;">Griffin Scroll of Cyber</a></div><div class="project-tech">Cybersecurity Philosophy · Ethical Security Practice · Research Methodology</div><ul class="bullets"><li>Authored the Griffin Scroll of Cyber outlining principles for ethical cybersecurity practice and disciplined research.</li><li>Developed as part of the R3Security initiative promoting responsible security methodology.</li><li>Serves as a guiding philosophy for lab documentation, vulnerability reporting, and knowledge sharing.</li></ul></div></div>
+<div class="card"><div class="exp-title">Griffin Scroll of Cyber</div><div class="project-tech">Cybersecurity Philosophy · Ethical Security Practice · Research Methodology</div><ul class="bullets"><li>Authored the Griffin Scroll of Cyber outlining principles for ethical cybersecurity practice and disciplined research.</li><li>Developed as part of the R3Security initiative promoting responsible security methodology.</li><li>Serves as a guiding philosophy for lab documentation, vulnerability reporting, and knowledge sharing.</li></ul></div></div>
 </section>
 <!-- SKILLS -->
 <section class="section">
@@ -680,7 +689,7 @@
 </ul>
 </div>
 <div class="card">
-<div class="exp-title">HarvardX CS50P — Introduction to Python</div><div class="exp-date">Expected Jul 2026</div>
+<div class="exp-title">HarvardX CS50P — Introduction to Python</div><div class="exp-date">Coursework</div>
 <div class="cert-issuer">Harvard University</div>
 <ul class="bullets">
 <li>Comprehensive Python programming foundations course.</li>
@@ -759,8 +768,7 @@
 <a href="https://tomgriffin.netlify.app">Portfolio</a>
 <a href="https://r3security.netlify.app">R3Security</a>
 <a href="https://github.com/TBY86">GitHub</a>
-<a href="https://www.youtube.com/@R3Secur1ty">YouTube</a>
-<a href="https://www.notion.so/Griffin-s-Public-Scroll-of-Cyb3r5ec-15a732beb2ff80879711e4696cdccc52?source=copy_link">The Griffin Scroll</a></div>
+<a href="https://www.youtube.com/@R3Secur1ty">YouTube</a></div>
 </footer>
 </div>
 </body>
